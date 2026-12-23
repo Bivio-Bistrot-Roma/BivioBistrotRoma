@@ -41,12 +41,20 @@ window.BIVIO_LOCALE = Object.freeze({
   meta: {
     name: "Bivio Bistrot", city: "Roma", currency: "EUR", locale: "it-IT",
     languages: ["it", "en"], defaultLanguage: "it",
-    // Tema a tempo del menu, acceso e spento a mano (file in menu/temi/): "" = nessuno, "halloween" = zucchette al
-    // posto delle bollicine, ragnatele con ragnetti, ragno grosso che a volte attraversa lo schermo, gatto nero, sipario
-    // con la ragnatela; "natale" = festone di luci in alto, cappello sul logo, fiocchi di neve al posto delle
-    // bollicine, nevicata nel sipario, cometa, gatto con la sciarpa (dal 1° dicembre alla Befana).
-    // Per provarli: ?tema=halloween o ?tema=natale nell'URL; ?tema=off spegne.
-    tema: "natale",
+    // Tema a tempo del menu (file in menu/temi/): "auto" = segue il calendario `temi` qui sotto, "" = nessuno, oppure il
+    // nome di un tema per tenerlo acceso a mano. I temi: "halloween" = zucchette al posto delle bollicine, ragnatele con
+    // ragnetti, ragno grosso che a volte attraversa lo schermo, gatto nero, sipario con la ragnatela; "natale" = festone
+    // di luci in alto, cappello sul logo, fiocchi di neve al posto delle bollicine, nevicata nel sipario, cometa, gatto
+    // con la sciarpa; "capodanno" = nastri arricciati in alto, perlage dorato, fuochi nel sipario,
+    // razzo, gatto con il papillon e, a mezzanotte del 31, gli auguri.
+    // Per provarli: ?tema=<nome> nell'URL (?tema=off spegne); ?oggi=AAAA-MM-GG prova il calendario in un altro giorno.
+    tema: "auto",
+    // Calendario: dal giorno `dal` al giorno `al` compresi (AAAA-MM-GG, giorno di Roma). Se due periodi si
+    // sovrappongono vale il primo dell'elenco. Fuori da ogni periodo il menu è senza tema.
+    temi: [
+      { nome: "capodanno", dal: "2026-12-30", al: "2027-01-02" },
+      { nome: "natale",    dal: "2026-12-01", al: "2027-01-06" }
+    ],
     // Orari di apertura, lunedì -> domenica (indice 0 = lunedì). null = chiuso tutto il giorno.
     // close <= open = chiusura dopo mezzanotte (es. sabato 11:30-02:00 chiude alle 02:00 di domenica).
     hours: [

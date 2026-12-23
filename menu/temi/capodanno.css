@@ -1,0 +1,206 @@
+/* ---------- Tema Capodanno ---------- */
+/* Caricato solo con il tema acceso (calendario `meta.temi` in assets/locale-dati.js, o ?tema=capodanno per provare,
+   ?tema=off per spegnere). Lo carica lo script in testa a menu/index.html, dopo style.css, e mette la classe
+   `tema-capodanno` su <html>. Il comportamento sta in capodanno.js. Il brindisi di mezzanotte, in oro, bordeaux e crema:
+   fuochi d'artificio a tratto sul sipario, nastri arricciati nell'intestazione, perlage
+   dorato nell'onda, un razzo che ogni tanto sale e scoppia (toccato, scoppia più grande), il gatto con il papillon, due
+   calici nel footer e, allo scoccare del 1° gennaio, gli auguri. */
+.tema-capodanno {
+  --cp-oro: #B8893B;
+  --cp-luce: #F2C14E;
+  --cp-notte: #1D0A10;
+}
+
+/* ---------- Un fuoco d'artificio ---------- */
+/* (capodanno.js: fuoco) Centrato sul punto left/top. Ogni raggio è un trattino che corre dal centro verso fuori;
+   in cima resta una scintilla. --fr ritardo, --fd durata. */
+.fuoco {
+  position: absolute;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.fuoco__raggio {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: .42 3;
+  animation: fuoco-raggio var(--fd, 1.3s) cubic-bezier(.15, .65, .4, 1) var(--fr, 0s) both;
+}
+.fuoco__raggio--corto { stroke-width: 1.1; }
+@keyframes fuoco-raggio {
+  0%   { opacity: 0; stroke-dashoffset: .42; }
+  4%   { opacity: 1; }
+  60%  { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: -.8; }
+}
+.fuoco__punta { animation: fuoco-punta var(--fd, 1.3s) linear var(--fr, 0s) both; }
+@keyframes fuoco-punta {
+  0%, 30% { opacity: 0; }
+  45%     { opacity: 1; }
+  62%     { opacity: .35; }
+  75%     { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
+/* ---------- Intestazione: i nastri negli angoli ---------- */
+/* (capodanno.js: avviaNastri) Nastri di carta arricciati, disegnati per l'angolo sinistro; a destra sono allo specchio.
+   Non ricevono tocchi. L'svg taglia ciò che esce dal bordo dello schermo. */
+.nastri {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.nastri--sinistra { left: 0; }
+.nastri--destra { right: 0; transform: scaleX(-1); transform-origin: 50% 0; }
+@media (min-width: 900px) {
+  .nastri--sinistra { transform: scale(1.7); }
+  .nastri--destra { transform: scale(-1.7, 1.7); right: 16.8px; } /* 16.8 = metà di quanto si allarga (48 × .7) */
+}
+.nastro { animation: nastro-dondola 5s ease-in-out infinite alternate; }
+.nastro path { stroke-width: .5; stroke-linejoin: round; }
+@keyframes nastro-dondola {
+  from { transform: rotate(-1.8deg); }
+  to   { transform: rotate(2.2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nastro { animation: none; }
+}
+
+/* ---------- Il perlage ---------- */
+/* Le bollicine dell'onda diventano dorate, più svelte e salgono un po' di più; capodanno.js ne aggiunge di minute
+   (onda__bolla--perla). Quelle dello sbuffo al cambio di sezione tengono i loro tempi. */
+.tema-capodanno .onda__bolla {
+  --sale: clamp(34px, 8vw, 64px);
+  border-color: var(--cp-oro);
+  background: radial-gradient(circle at 35% 30%, #FFFDF5 0 25%, rgba(242, 193, 78, .55) 70%);
+}
+.tema-capodanno .onda__bolla:not(.onda__bolla--extra) {
+  animation-name: perlage-sale;
+  animation-duration: calc(var(--t, 8s) * .55);
+}
+.tema-capodanno .onda__bolla--perla { bottom: 40%; }
+.tema-capodanno .onda__bolla--perla:not(.onda__bolla--extra) { animation-duration: var(--t); }
+@keyframes perlage-sale {
+  0%   { opacity: 0;  transform: translate(0, 0) scale(.6); }
+  15%  { opacity: .95; }
+  50%  { transform: translate(2px, calc(var(--sale) * -.45)) scale(.85); }
+  80%  { opacity: .8; }
+  100% { opacity: 0;  transform: translate(-1px, calc(var(--sale) * -1)) scale(1.1); }
+}
+
+/* Il sipario d'apertura è quello normale di style.css: i fuochi stanno dentro il velo (capodanno.js: vestiSipario) e se
+   ne vanno con lui. */
+
+/* ---------- Il razzo ---------- */
+/* (capodanno.js: parteRazzo) Sopra nav e «torna su», sotto i pop-up. Il tocco lo prende solo la testa (area larga). */
+.cielo { position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: none; }
+.razzo {
+  position: fixed;
+  top: 100%;
+  z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: razzo-sale 2.1s cubic-bezier(.25, .6, .45, 1) both;
+}
+@keyframes razzo-sale {
+  from { transform: translateY(30px); }
+  to   { transform: translateY(var(--sale-razzo, -70vh)); }
+}
+.razzo__scia {
+  position: absolute;
+  left: -1.5px;
+  top: 4px;
+  width: 3px;
+  height: 110px;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, var(--cp-luce), rgba(184, 137, 59, .5) 40%, transparent);
+  animation: razzo-scia .12s linear infinite alternate;
+}
+@keyframes razzo-scia {
+  from { opacity: 1; transform: scaleX(1); }
+  to   { opacity: .7; transform: scaleX(1.6); }
+}
+.razzo__testa {
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle, #FFFBEA 0 3px, var(--cp-luce) 4px 5px, rgba(242, 193, 78, .45) 7px, rgba(242, 193, 78, 0) 16px);
+}
+
+/* ---------- Il gatto con il papillon ---------- */
+.gatto__papillon { fill: var(--cp-luce); stroke: #6B4A12; stroke-width: .5; stroke-linejoin: round; }
+
+/* ---------- I calici nel footer, accanto al © ---------- */
+.tema-capodanno .site-footer__copy::after {
+  content: "";
+  display: inline-block;
+  width: 2em;
+  height: 1.8em;
+  margin-left: .5em;
+  vertical-align: -.4em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cdefs%3E%3Cg id='c'%3E%3Cpath d='M-3.300 -5H3.300L2.500 4Q0 7.500 -2.500 4Z' fill='%23F2C14E'/%3E%3Cpath d='M-3.700 -11L-2.600 4Q0 8 2.600 4L3.700 -11ZM0 7V16M-4 16.500H4' fill='none' stroke='%23731223' stroke-width='1.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23c' transform='translate(12.500 17) rotate(16)'/%3E%3Cuse href='%23c' transform='translate(27.500 17) rotate(-16)'/%3E%3Cpath d='M20 4.500V1M15.500 5L13.500 2M24.500 5L26.500 2' stroke='%23B8893B' stroke-width='1.300' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---------- Mezzanotte ---------- */
+/* (capodanno.js: auguri) La notte scende sul menu per sette secondi: fuochi e «Buon 2027 da Bivio Bistrot». Un tocco la chiude. */
+.mezzanotte {
+  position: fixed;
+  inset: 0;
+  z-index: 1002;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  background: radial-gradient(120% 90% at 50% 100%, rgba(115, 18, 35, .96), rgba(29, 10, 16, .97) 70%);
+  animation: mezzanotte-scende .8s ease-out both;
+}
+.mezzanotte--via { opacity: 0; transition: opacity .6s ease-in; animation: none; }
+@keyframes mezzanotte-scende { from { opacity: 0; } }
+.mezzanotte__cielo { position: absolute; inset: 0; }
+.mezzanotte__testo {
+  position: relative;
+  margin: 0;
+  padding: 0 var(--gutter);
+  text-align: center;
+  color: var(--brand-cream);
+  text-shadow: 0 2px 18px var(--cp-notte), 0 0 4px var(--cp-notte);
+}
+.mezzanotte__anno {
+  display: block;
+  font-family: var(--serif);
+  font-size: clamp(3.4rem, 17vw, 7.5rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  animation: mezzanotte-testo 1.1s var(--ease) .5s both;
+}
+.mezzanotte__firma {
+  display: block;
+  margin-top: .9rem;
+  font-size: .95rem;
+  letter-spacing: .04em;
+  animation: mezzanotte-testo 1.1s var(--ease) 1s both;
+}
+@keyframes mezzanotte-testo {
+  from { opacity: 0; transform: translateY(16px) scale(.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .razzo, .fuoco { display: none; }
+  .mezzanotte, .mezzanotte__anno, .mezzanotte__firma { animation: none; }
+}
+
+@media print {
+  .tema-capodanno .site-footer__copy::after,
+  .nastri, .razzo, .cielo, .mezzanotte { display: none; }
+}
