@@ -177,9 +177,19 @@
     lang = code;
     if (salva) {
       try { localStorage.setItem(STORAGE_KEY, code); } catch (e) { /* non critico */ }
+      // Rimuove ?lang= dall'URL: altrimenti al ricaricamento vincerebbe sulla scelta appena fatta (come nel menu)
+      try {
+        if (/[?&]lang=/.test(location.search)) {
+          var params = new URLSearchParams(location.search);
+          params.delete("lang");
+          var qs = params.toString();
+          history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+        }
+      } catch (e) { /* non critico */ }
     }
     each(".lingua__voce", function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
     applyStaticTexts();
+    applyMenuLinks();
     renderStatus();
     renderHours();
     renderPhotoTexts();
@@ -294,7 +304,8 @@
     root.style.overflowAnchor = "none";
     applica();
     var top1 = card.getBoundingClientRect().top;
-    if (Math.abs(top1 - r0.top) > 1) window.scrollBy(0, top1 - r0.top);
+    // "instant": senza, lo scorrimento seguirebbe scroll-behavior: smooth del CSS e la scheda salterebbe giù e su
+    if (Math.abs(top1 - r0.top) > 1) window.scrollBy({ top: top1 - r0.top, behavior: "instant" });
     root.style.overflowAnchor = "";
   }
 
@@ -491,6 +502,17 @@
   })();
 
   // ---------------------------------------------------------------- Contatti e link
+  /**
+   * Link al menu: se la lingua viene da ?lang= (non è salvata) la porta con sé, così il menu si apre nella stessa lingua.
+   * Da file:// una cartella non apre il suo index.html: il link punta al file.
+   */
+  function applyMenuLinks() {
+    var daUrl = /[?&]lang=/.test(location.search) ? "?lang=" + lang : "";
+    each("[data-link-menu]", function (a) {
+      a.setAttribute("href", (location.protocol === "file:" ? "menu/index.html" : "menu/") + daUrl);
+    });
+  }
+
   function applyContacts() {
     var links = META.links || {};
     each("[data-link]", function (a) {
@@ -517,8 +539,6 @@
     each("[data-meta='tel']", function (a) {
       if (META.phone) a.setAttribute("href", "tel:" + META.phone.replace(/[^\d+]/g, ""));
     });
-    // Da file:// una cartella non apre il suo index.html: il link al menu punta al file
-    if (location.protocol === "file:") each("[data-link-menu]", function (a) { a.setAttribute("href", "menu/index.html"); });
     each(".anno", function (n) { n.textContent = String(new Date().getFullYear()); });
   }
 

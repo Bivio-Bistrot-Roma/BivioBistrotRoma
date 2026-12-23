@@ -1249,7 +1249,8 @@
   /** Porta la pagina all'inizio del menu; senza `always` non scende mai (se l'utente è ancora sull'header resta dov'è). */
   function scrollToMenuTop(always) {
     var y = mainEl.getBoundingClientRect().top + window.scrollY - navHeight();
-    if (always || window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
+    // "instant": "auto" seguirebbe scroll-behavior: smooth del CSS, e i titoli cambierebbero lungo la strada
+    if (always || window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
   }
 
   /**
@@ -1269,7 +1270,7 @@
 
   function scrollToCategory(catId, instant) {
     var target = document.getElementById("cat-" + catId);
-    if (target) target.scrollIntoView({ behavior: instant ? "auto" : scrollBehavior(), block: "start" });
+    if (target) target.scrollIntoView({ behavior: instant ? "instant" : scrollBehavior(), block: "start" });
   }
 
   /** Evidenzia la chip attiva e la centra nella subnav senza scrollare la pagina. */
@@ -1577,12 +1578,12 @@
         a.setAttribute("title", t("comingSoon"));
       }
     });
-    // Da file:// una cartella non apre il suo index.html: il link al sito del locale punta al file
-    if (location.protocol === "file:") {
-      Array.prototype.forEach.call(document.querySelectorAll("[data-link-sito]"), function (a) {
-        a.setAttribute("href", "../index.html");
-      });
-    }
+    // Link al sito del locale: se la lingua viene da ?lang= (non è salvata) la porta con sé.
+    // Da file:// una cartella non apre il suo index.html: il link punta al file
+    var daUrl = /[?&]lang=/.test(location.search) ? "?lang=" + lang : "";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-link-sito]"), function (a) {
+      a.setAttribute("href", (location.protocol === "file:" ? "../index.html" : "../") + daUrl);
+    });
   }
 
   // ---------------------------------------------------------------- Orari: rendering (pill header + footer)

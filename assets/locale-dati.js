@@ -46,7 +46,7 @@ window.BIVIO_LOCALE = Object.freeze({
     // con la ragnatela; "natale" = festone di luci in alto, cappello sul logo, fiocchi di neve al posto delle
     // bollicine, nevicata nel sipario, cometa, gatto con la sciarpa (dal 1° dicembre alla Befana).
     // Per provarli: ?tema=halloween o ?tema=natale nell'URL; ?tema=off spegne.
-    tema: "",
+    tema: "natale",
     // Orari di apertura, lunedì -> domenica (indice 0 = lunedì). null = chiuso tutto il giorno.
     // close <= open = chiusura dopo mezzanotte (es. sabato 11:30-02:00 chiude alle 02:00 di domenica).
     hours: [
